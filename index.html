@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Ray Mahbub's homelab — a self-hosted media and network stack: 15 containers, VPN-isolated downloads, zero open ports." />
+<meta name="description" content="Ray Mahbub's homelab — a self-hosted personal media library and network stack: 15 containers, zero open ports." />
 <title>The Homelab — Ray Mahbub</title>
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="%230a0a0b"/><text x="5" y="23" font-family="Georgia, serif" font-style="italic" font-size="17" fill="%23c97e4e">rm</text></svg>' />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,6 +65,10 @@ section{padding:54px 0 8px}
 .spec dt:first-child{margin-top:0}
 .spec dd{font-size:14px;color:var(--cream);margin-top:2px}
 .spec dd small{display:block;color:var(--faint);font-size:12.5px}
+.ops li{list-style:none;font-size:14px;color:var(--faint);padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px}
+.ops li:first-child{border-top:none}
+.ops li::before{content:"—";color:var(--copper);flex:none}
+.ops b{color:var(--cream);font-weight:500}
 .story{display:flex;gap:16px}
 .story i{font-family:"Fraunces",Georgia,serif;font-style:italic;color:var(--copper);font-size:15px;flex:none;padding-top:2px}
 .story h3{font-size:14.5px;font-weight:600}
@@ -97,11 +101,11 @@ footer a:hover{color:var(--copper-soft)}
 
 <section class="hero">
   <p class="pill"><span class="dot"></span> self-hosted · zero inbound ports</p>
-  <h1>One small box, <em>fifteen containers</em>, and no more subscriptions.</h1>
-  <p class="lede">A self-hosted media and network-services stack on a single virtualised Linux host.
-  Everything is declared in Docker Compose, downloads only exist behind a fail-closed VPN,
-  and remote access rides a private mesh — the router has no open ports.
-  This page is the sanitised architecture: relationships, not addresses.</p>
+  <h1>One small box, <em>fifteen containers</em>, and full ownership of my data.</h1>
+  <p class="lede">A self-hosted stack serving my personal media library and home network services from a
+  single virtualised Linux host. Everything is declared in Docker Compose, selected services
+  route outbound traffic through a fail-closed VPN, and remote access rides a private mesh —
+  the router has no open ports. This page is the sanitised architecture: relationships, not addresses.</p>
   <div class="stats">
     <div class="stat fade"><b>15</b><span>containers</span></div>
     <div class="stat fade"><b>0</b><span>inbound ports</span></div>
@@ -113,7 +117,7 @@ footer a:hover{color:var(--copper-soft)}
 <section id="architecture">
   <div class="sec-head"><i>01</i><h2>Architecture</h2></div>
   <div class="card diagram fade">
-    <svg viewBox="0 0 760 400" role="img" aria-label="Architecture diagram: internet traffic reaches download clients only through a fail-closed VPN gateway; media flows from downloads through the arr apps to Jellyfin; remote access arrives over a Tailscale mesh; Pi-hole filters DNS for the network.">
+    <svg viewBox="0 0 760 400" role="img" aria-label="Architecture diagram: selected services route outbound traffic through a fail-closed VPN gateway; library automation organises media into a shared volume served by Jellyfin; remote access arrives over a Tailscale mesh; Pi-hole filters DNS for the network.">
       <defs>
         <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#5b574e"/></marker>
         <marker id="ac" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c97e4e"/></marker>
@@ -131,12 +135,12 @@ footer a:hover{color:var(--copper-soft)}
       <text x="275" y="55" text-anchor="middle" class="dsub">fail-closed kill switch</text>
 
       <rect x="200" y="100" width="150" height="58" rx="10" fill="rgba(242,240,234,.04)" stroke="rgba(242,240,234,.14)"/>
-      <text x="275" y="122" text-anchor="middle" class="dlabel">downloads</text>
-      <text x="275" y="136" text-anchor="middle" class="dsub">qbittorrent · nzbget</text>
-      <text x="275" y="148" text-anchor="middle" class="dsub">prowlarr (indexers)</text>
+      <text x="275" y="122" text-anchor="middle" class="dlabel">private egress</text>
+      <text x="275" y="136" text-anchor="middle" class="dsub">vpn-routed services</text>
+      <text x="275" y="148" text-anchor="middle" class="dsub">outbound only</text>
 
       <rect x="430" y="100" width="150" height="58" rx="10" fill="rgba(242,240,234,.04)" stroke="rgba(242,240,234,.14)"/>
-      <text x="505" y="122" text-anchor="middle" class="dlabel">*arr apps</text>
+      <text x="505" y="122" text-anchor="middle" class="dlabel">library automation</text>
       <text x="505" y="136" text-anchor="middle" class="dsub">sonarr · radarr · lidarr</text>
       <text x="505" y="148" text-anchor="middle" class="dsub">bazarr · recyclarr</text>
 
@@ -164,13 +168,13 @@ footer a:hover{color:var(--copper-soft)}
       <line x1="275" y1="66" x2="275" y2="98" stroke="#c97e4e" stroke-width="1.4" marker-end="url(#ac)"/>
       <text x="287" y="86" class="dnote">vpn-only route</text>
       <line x1="350" y1="129" x2="428" y2="129" stroke="#5b574e" stroke-width="1.2" marker-end="url(#a)"/>
-      <text x="362" y="121" class="dnote">import</text>
+      <text x="362" y="121" class="dnote">organise</text>
       <line x1="430" y1="145" x2="287" y2="214" stroke="#5b574e" stroke-width="1.2" marker-end="url(#a)"/>
       <line x1="350" y1="241" x2="428" y2="241" stroke="#5b574e" stroke-width="1.2" marker-end="url(#a)"/>
       <text x="366" y="233" class="dnote">library</text>
       <line x1="620" y1="241" x2="582" y2="241" stroke="#5b574e" stroke-width="1.2" marker-end="url(#a)"/>
       <line x1="683" y1="216" x2="560" y2="160" stroke="#5b574e" stroke-width="1.2" stroke-dasharray="3 4" marker-end="url(#a)"/>
-      <text x="618" y="180" class="dnote">requests loop</text>
+      <text x="618" y="180" class="dnote">household requests</text>
       <line x1="134" y1="352" x2="198" y2="352" stroke="#c97e4e" stroke-width="1.4" marker-end="url(#ac)"/>
       <text x="138" y="344" class="dnote">no open ports</text>
       <line x1="683" y1="66" x2="683" y2="214" stroke="#5b574e" stroke-width="1.2" stroke-dasharray="3 4"/>
@@ -180,7 +184,7 @@ footer a:hover{color:var(--copper-soft)}
   <div class="grid two" style="margin-top:14px">
     <div class="card fade">
       <h3 style="font-size:15px">Fail-closed by construction</h3>
-      <p style="font-size:13px;color:var(--faint);margin-top:6px">The download clients have no network stack of their own — they share the VPN gateway's
+      <p style="font-size:13px;color:var(--faint);margin-top:6px">Services routed through the VPN gateway have no network stack of their own — they share its
       namespace. If the tunnel drops, they have no route out at all. Traffic can't leak onto the
       normal connection because there is nothing to leak through.</p>
     </div>
@@ -196,21 +200,18 @@ footer a:hover{color:var(--copper-soft)}
 <section id="stack">
   <div class="sec-head"><i>02</i><h2>The stack</h2></div>
   <div class="grid svc">
-    <p class="group-label">Acquisition &amp; management</p>
-    <div class="card svc-card fade"><h3><span></span>Sonarr</h3><p>Automated TV-series management and organisation.</p><p class="rep">replaces <b>cable tv</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Radarr</h3><p>Automated movie management and organisation.</p><p class="rep">replaces <b>netflix</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Lidarr</h3><p>Automated music-library management.</p><p class="rep">replaces <b>spotify (library)</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Bazarr</h3><p>Automatic subtitle fetching for the whole library.</p><p class="rep">replaces <b>subtitle services</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Prowlarr</h3><p>Unified indexer manager feeding every *arr app.</p><p class="rep"><b>glue component</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>qBittorrent</h3><p>Torrent client, VPN-routed with no fallback route.</p><p class="rep"><b>vpn-isolated</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>NZBGet</h3><p>Usenet client, same fail-closed VPN namespace.</p><p class="rep"><b>vpn-isolated</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Recyclarr</h3><p>Syncs community quality profiles into Sonarr/Radarr on a schedule.</p><p class="rep">replaces <b>manual tuning</b></p></div>
+    <p class="group-label">Library management</p>
+    <div class="card svc-card fade"><h3><span></span>Sonarr</h3><p>Organises and renames the TV side of my personal library.</p><p class="rep"><b>library automation</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Radarr</h3><p>Keeps the film library organised, named and tracked.</p><p class="rep"><b>library automation</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Lidarr</h3><p>Music library organisation and metadata management.</p><p class="rep"><b>library automation</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Bazarr</h3><p>Automatic subtitle matching for the whole library.</p><p class="rep"><b>accessibility</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Recyclarr</h3><p>Syncs community quality and naming profiles into the library tools on a schedule.</p><p class="rep"><b>config as code</b></p></div>
     <p class="group-label">Playback &amp; requests</p>
-    <div class="card svc-card fade"><h3><span></span>Jellyfin</h3><p>Media server with hardware-accelerated transcoding (QuickSync) — video and music.</p><p class="rep">replaces <b>netflix · disney+ · spotify</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Seerr</h3><p>Browse-and-request front-end; requests loop straight back into the *arr apps.</p><p class="rep">replaces <b>streaming discovery ux</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Jellyfin</h3><p>Streams my own library — video and music — with hardware-accelerated transcoding (QuickSync).</p><p class="rep"><b>self-hosted streaming</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Seerr</h3><p>Friendly browse-and-request front-end for the household library.</p><p class="rep"><b>household ux</b></p></div>
     <p class="group-label">Network &amp; platform</p>
     <div class="card svc-card fade"><h3><span></span>Pi-hole</h3><p>Network-wide DNS ad and tracker blocking for every device.</p><p class="rep">replaces <b>nextdns</b></p></div>
-    <div class="card svc-card fade"><h3><span></span>Gluetun</h3><p>VPN client gateway the download clients live inside. The kill switch is structural.</p><p class="rep"><b>privacy gateway</b></p></div>
+    <div class="card svc-card fade"><h3><span></span>Gluetun</h3><p>VPN gateway that selected services route outbound traffic through. The kill switch is structural.</p><p class="rep"><b>privacy gateway</b></p></div>
     <div class="card svc-card fade"><h3><span></span>Homepage</h3><p>Single-pane dashboard with live queues, status and disk widgets.</p><p class="rep">replaces <b>status saas</b></p></div>
     <div class="card svc-card fade"><h3><span></span>Diun</h3><p>Notify-only watcher for new upstream image releases — nothing self-updates.</p><p class="rep">replaces <b>update monitoring</b></p></div>
     <div class="card svc-card fade"><h3><span></span>Deunhealth</h3><p>Watches healthchecks and auto-restarts anything unhealthy.</p><p class="rep"><b>self-healing</b></p></div>
@@ -225,7 +226,7 @@ footer a:hover{color:var(--copper-soft)}
         <dt>Compute</dt><dd>4 vCPUs on an Intel (Kaby Lake) host<small>KVM/QEMU guest — the host is treated as disposable</small></dd>
         <dt>Memory</dt><dd>~6 GB allocated<small>per-container limits keep the stack inside budget</small></dd>
         <dt>GPU</dt><dd>Intel HD 630, PCI-passed-through to the VM<small>QuickSync (VA-API) hardware transcoding inside the container</small></dd>
-        <dt>Storage</dt><dd>~64 GB root + ~7 TB media, ext4<small>no RAID by choice — media is re-acquirable, configs are declarative</small></dd>
+        <dt>Storage</dt><dd>~64 GB root + ~7 TB media, ext4<small>no RAID by choice — configs are declarative and the box is treated as disposable</small></dd>
       </dl>
     </div>
     <div class="card fade">
@@ -242,7 +243,7 @@ footer a:hover{color:var(--copper-soft)}
 <section id="stories">
   <div class="sec-head"><i>04</i><h2>War stories</h2></div>
   <div class="grid two">
-    <div class="card story fade"><i>i</i><div><h3>Silent VPN stalls</h3><p>When the tunnel dropped, the VPN-namespaced download clients would hang rather than error.
+    <div class="card story fade"><i>i</i><div><h3>Silent VPN stalls</h3><p>When the tunnel dropped, services sharing the VPN namespace would hang rather than error.
     A health-watcher sidecar now detects the unhealthy state and restarts the affected container automatically.</p></div></div>
     <div class="card story fade"><i>ii</i><div><h3>DNS port collision</h3><p>The host's stub resolver already owned the loopback DNS port, so Pi-hole binds only to the
     LAN-facing interface — both coexist without touching the host's resolver.</p></div></div>

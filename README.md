@@ -1,7 +1,7 @@
 # The Homelab
 
-A self-hosted media and network-services stack running as 15 containers on a single
-virtualised Linux host. This repo is the public, sanitised write-up — architecture and
+A self-hosted stack serving my personal media library and home network services — 15
+containers on a single virtualised Linux host. This repo is the public, sanitised write-up — architecture and
 tooling, no addresses or configuration.
 
 **Live page:** https://ray98872.github.io/homelab/
@@ -10,7 +10,7 @@ tooling, no addresses or configuration.
 
 - **Zero inbound ports** — remote access rides a Tailscale mesh; one service is
   selectively published via Tailscale funnel behind its own login
-- **Fail-closed downloads** — the download clients share the Gluetun VPN container's
+- **Fail-closed egress** — selected services share the Gluetun VPN container's
   network namespace; if the tunnel drops they have no route out at all
 - **Declarative everything** — two Docker Compose projects define the entire stack;
   images are version-pinned and updated deliberately (Diun notifies, nothing self-updates)
@@ -23,7 +23,7 @@ tooling, no addresses or configuration.
 
 | Layer | Services |
 |---|---|
-| Acquisition & management | Sonarr, Radarr, Lidarr, Bazarr, Prowlarr, qBittorrent, NZBGet, Recyclarr |
+| Library management | Sonarr, Radarr, Lidarr, Bazarr, Recyclarr |
 | Playback & requests | Jellyfin, Seerr |
 | Network & platform | Pi-hole, Gluetun, Homepage, Diun, Deunhealth |
 
